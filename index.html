@@ -1,0 +1,37 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>محوّل PDF ⇄ Word</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:'Segoe UI','Noto Naskh Arabic',Tahoma,sans-serif;background:linear-gradient(160deg,#eef4ff,#fdf6ff);color:#1f2937;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{width:100%;max-width:480px;background:#fff;border-radius:22px;padding:26px;box-shadow:0 10px 40px #4f46e51f}
+h1{margin:0 0 4px;font-size:24px}p.sub{margin:0 0 18px;color:#6b7280;font-size:14px}
+.seg{display:flex;background:#f1f5f9;border-radius:14px;padding:4px;gap:4px}.seg button{flex:1;border:0;background:none;padding:12px 6px;border-radius:11px;font-size:15px;color:#475569;cursor:pointer}
+.seg button.on{background:#fff;color:#2563eb;font-weight:700;box-shadow:0 2px 8px #0001}
+.drop{margin-top:16px;border:2px dashed #c7d2fe;border-radius:16px;padding:26px 12px;text-align:center;cursor:pointer;background:#fafbff}
+.drop b{display:block;font-size:16px}.drop span{color:#6b7280;font-size:13px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:17px;margin-top:14px;cursor:pointer;text-align:center;text-decoration:none}
+.go{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff}.dl{background:#10b981;color:#fff;display:none}.go:disabled{opacity:.5}
+#st{margin-top:12px;font-size:14px;min-height:20px;text-align:center}
+.opt{margin-top:12px;font-size:13px;color:#475569;display:none}.opt label{cursor:pointer}
+small{display:block;margin-top:14px;color:#9ca3af;font-size:12px;line-height:1.7;text-align:center}
+</style></head><body><div class="card">
+<h1>محوّل PDF ⇄ Word</h1><p class="sub">عربي وإنجليزي · PDF ↔ Word · Arabic &amp; English</p>
+<div class="seg"><button id="b1" class="on" onclick="dir('pdf2word')">PDF ← Word</button><button id="b2" onclick="dir('word2pdf')">Word ← PDF</button></div>
+<div class="drop" onclick="f.click()"><b id="dt">⬆ اختر ملف PDF</b><span id="fn">اضغط للرفع / Tap to upload</span></div>
+<input type="file" id="f" hidden>
+<div class="opt" id="opt"><label><input type="checkbox" id="ocr"> الملف صورة ممسوحة؟ فعّل OCR (تقريبي) / Scanned? Force OCR</label></div>
+<button class="btn go" id="go" onclick="run()">تحويل / Convert</button>
+<a class="btn dl" id="dl">⬇ تحميل الملف / Download</a>
+<div id="st"></div>
+<small>الملفات تُحذف من الخادم فور التحويل. الملفات الممسوحة (OCR) تقريبية ويلزمها مراجعة.<br>Files are deleted right after conversion. Scanned files use OCR and are approximate. The first request may take ~1 min to wake the server.</small>
+</div><script>
+let d='pdf2word';const f=document.getElementById('f'),st=document.getElementById('st'),dl=document.getElementById('dl');
+function dir(x){d=x;b1.className=x=='pdf2word'?'on':'';b2.className=x=='word2pdf'?'on':'';f.value='';fn.textContent='اضغط للرفع / Tap to upload';dl.style.display='none';st.textContent='';
+f.accept=x=='pdf2word'?'.pdf':'.doc,.docx,.odt,.rtf,.txt';dt.textContent=x=='pdf2word'?'⬆ اختر ملف PDF':'⬆ اختر ملف Word';opt.style.display=x=='pdf2word'?'block':'none'}
+dir('pdf2word');f.onchange=()=>{fn.textContent=f.files[0]?f.files[0].name:'';dl.style.display='none'};
+async function run(){const x=f.files[0];if(!x){st.textContent='اختر ملفًا أولًا';return}
+go.disabled=true;dl.style.display='none';st.textContent='⏳ جاري التحويل... Converting...';const fd=new FormData();fd.append('file',x);fd.append('mode',(d=='pdf2word'&&ocr.checked)?'ocr':'auto');
+try{const r=await fetch('/convert',{method:'POST',body:fd});if(!r.ok){let t=await r.text();st.textContent='❌ فشل التحويل: '+t.slice(0,150);go.disabled=false;return}
+const b=await r.blob(),cd=r.headers.get('content-disposition')||'',m=/filename\*=utf-8''([^;]+)/i.exec(cd)||/filename="?([^";]+)/i.exec(cd);
+dl.href=URL.createObjectURL(b);dl.download=m?decodeURIComponent(m[1]):'converted';dl.style.display='block';
+st.textContent='✅ تم'+(r.headers.get('X-Mode')=='ocr'?' (OCR تقريبي)':'');}catch(e){st.textContent='❌ خطأ: '+e}go.disabled=false}
+</script></body></html>
