@@ -1,5 +1,5 @@
 FROM python:3.11-slim
-RUN apt-get update && apt-get install -y --no-install-recommends libreoffice-writer libreoffice-java-common- tesseract-ocr fonts-noto-core fonts-noto-ui-core fonts-amiri fonts-kacst fonts-liberation fonts-dejavu-core curl ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends libreoffice-writer tesseract-ocr fonts-noto-core fonts-noto-ui-core fonts-hosny-amiri fonts-liberation fonts-dejavu-core curl ca-certificates && rm -rf /var/lib/apt/lists/*
 RUN mkdir -p /app/tessdata && curl -sL -o /app/tessdata/ara.traineddata https://github.com/tesseract-ocr/tessdata_best/raw/main/ara.traineddata && curl -sL -o /app/tessdata/eng.traineddata https://github.com/tesseract-ocr/tessdata_fast/raw/main/eng.traineddata
 ENV TESSDATA_PREFIX=/app/tessdata
 WORKDIR /app
